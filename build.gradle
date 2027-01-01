@@ -32,6 +32,3 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
 
-tasks.register('printCp') {
-    doLast { sourceSets.main.compileClasspath.files.each { println 'CP ' + it } }
-}
