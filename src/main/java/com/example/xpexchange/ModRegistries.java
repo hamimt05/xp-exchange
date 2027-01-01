@@ -64,6 +64,8 @@ public final class ModRegistries {
                         Int2ObjectMaps.emptyMap());
             });
 
+    public static final ResourceKey<VillagerProfession> EXPERIENCE_TRADER_KEY = PROFESSIONS.key("experience_trader");
+
     static void register(BusGroup bus) {
         BLOCKS.register(bus);
         ITEMS.register(bus);

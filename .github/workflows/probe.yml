@@ -17,10 +17,13 @@ jobs:
           path: ~/.gradle/caches
           key: forge-probe-${{ github.run_id }}
           restore-keys: forge-probe-
-      - run: for i in $(seq 25); do gradle compileJava --no-daemon && exit 0; sleep 30; done; exit 1
+      - run: for i in $(seq 25); do gradle build --no-daemon && exit 0; sleep 30; done; exit 1
       - uses: actions/cache/save@v4
         if: always()
         with:
           path: ~/.gradle/caches
           key: forge-probe-${{ github.run_id }}-${{ github.run_attempt }}
-      - run: bash .github/probe.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: xpexchange-jar
+          path: build/libs/*.jar

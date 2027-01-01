@@ -1,4 +1,8 @@
 {
   "block.xpexchange.experience_table": "Experience Table",
-  "entity.minecraft.villager.xpexchange.experience_trader": "Experience Trader"
+  "entity.minecraft.villager.xpexchange.experience_trader": "Experience Trader",
+  "message.xpexchange.hold_item": "Hold an item to sell. Sneak to sell all.",
+  "message.xpexchange.level_too_low": "The trader must be level %s",
+  "message.xpexchange.not_enough": "You need %s x %s",
+  "message.xpexchange.sold": "+%s XP"
 }
