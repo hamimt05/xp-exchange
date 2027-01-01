@@ -38,7 +38,7 @@ public final class ModRegistries {
                     .mapColor(MapColor.COLOR_PURPLE)
                     .strength(2.5F)
                     .requiresCorrectToolForDrops()
-                    .sound(BlockSoundSets.AMETHYST)));
+                    .sound(BlockSoundSets.AMETHYST_BLOCK)));
 
     public static final RegistryObject<Item> EXPERIENCE_TABLE_ITEM = ITEMS.register("experience_table",
             () -> new BlockItem(EXPERIENCE_TABLE.get(), new Item.Properties()
