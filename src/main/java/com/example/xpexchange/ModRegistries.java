@@ -13,7 +13,7 @@ import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraftforge.eventbus.api.bus.BusGroup;
@@ -38,7 +38,7 @@ public final class ModRegistries {
                     .mapColor(MapColor.COLOR_PURPLE)
                     .strength(2.5F)
                     .requiresCorrectToolForDrops()
-                    .sound(SoundType.AMETHYST)));
+                    .sound(BlockSoundSets.AMETHYST)));
 
     public static final RegistryObject<Item> EXPERIENCE_TABLE_ITEM = ITEMS.register("experience_table",
             () -> new BlockItem(EXPERIENCE_TABLE.get(), new Item.Properties()

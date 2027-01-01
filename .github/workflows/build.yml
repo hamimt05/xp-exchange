@@ -16,13 +16,6 @@ jobs:
           restore-keys: forge-probe-
       # Forge's download server sometimes times out, so retry.
       - run: for i in $(seq 25); do gradle build --no-daemon && exit 0; sleep 15; done; exit 1
-      - name: Temporary API check
-        if: failure()
-        run: |
-          CP=$(gradle -q -I .github/cp.gradle printCp --no-daemon | sed -n 's/^CP //p' | paste -sd:)
-          echo "=== sound"; javap -cp "$CP" -p 'net.minecraft.world.level.block.state.BlockBehaviour$Properties' | grep -i sound
-          for j in $(echo "$CP" | tr : ' '); do unzip -l "$j" 2>/dev/null | grep -oE 'net/minecraft/[A-Za-z/]*(BlockSound|SoundType)[A-Za-z]*\.class'; done | sort -u | tee /tmp/c
-          for c in $(sed 's/\.class//;s#/#.#g' /tmp/c); do echo "=== $c"; javap -cp "$CP" -p -constants $c | grep -iE 'class|AMETHYST'; done
       - uses: actions/cache/save@v4
         if: always()
         with:
