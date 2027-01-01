@@ -1,0 +1,27 @@
+name: API probe
+on:
+  push:
+    branches: [claude/api-probe]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '25' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '9.7.1' }
+      - run: gradle compileJava --no-daemon
+      - name: Print signatures
+        run: |
+          CP=$(gradle -q printCp --no-daemon | sed -n 's/^CP //p' | paste -sd:)
+          P=net.minecraft
+          for c in $P.world.entity.npc.villager.VillagerProfession $P.world.entity.ai.village.poi.PoiType \
+                   $P.world.entity.ai.village.poi.PoiTypes net.minecraftforge.registries.ForgeRegistries \
+                   net.minecraftforge.registries.DeferredRegister $P.core.registries.Registries; do
+            echo "=== $c"; javap -cp "$CP" -p -constants $c | grep -v lambda
+          done
+          echo "=== profession bytecode"
+          javap -cp "$CP" -p -c $P.world.entity.npc.villager.VillagerProfession | grep -A80 'VillagerProfession register(' | head -120
+          echo "=== poi bytecode"
+          javap -cp "$CP" -p -c $P.world.entity.ai.village.poi.PoiTypes | grep -A60 'register(' | head -100
