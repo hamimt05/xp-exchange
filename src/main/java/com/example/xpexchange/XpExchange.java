@@ -1,5 +1,6 @@
 package com.example.xpexchange;
 
+import com.example.xpexchange.trade.TradeEvents;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -11,6 +12,7 @@ public class XpExchange {
 
     public XpExchange(FMLJavaModLoadingContext context) {
         ModRegistries.register(context.getModBusGroup());
+        TradeEvents.register();
         BuildCreativeModeTabContentsEvent.BUS.addListener(XpExchange::addToTabs);
     }
 

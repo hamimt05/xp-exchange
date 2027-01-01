@@ -1,0 +1,78 @@
+package com.example.xpexchange.trade;
+
+import com.example.xpexchange.ModRegistries;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
+
+/**
+ * The only place items are taken and XP is given. Runs on the server thread and looks up
+ * everything itself; callers supply just the offer id and whether to sell in bulk.
+ */
+public final class TradeService {
+    private static final double MAX_DISTANCE_SQR = 8.0 * 8.0;
+
+    public static void sell(ServerPlayer player, Villager villager, Identifier offerId, boolean bulk) {
+        if (!player.isAlive() || player.isSpectator()) {
+            return;
+        }
+        if (!isAvailableTrader(villager) || player.level() != villager.level()
+                || player.distanceToSqr(villager) > MAX_DISTANCE_SQR) {
+            return;
+        }
+        TradeOffer offer = TradeManager.INSTANCE.offer(offerId).orElse(null);
+        if (offer == null) {
+            return;
+        }
+        if (villager.getVillagerData().level() < offer.level()) {
+            player.sendOverlayMessage(Component.translatable("message.xpexchange.level_too_low", offer.level()));
+            return;
+        }
+
+        Inventory inventory = player.getInventory();
+        List<ItemStack> stacks = sellableStacks(inventory, offer);
+        int owned = stacks.stream().mapToInt(ItemStack::getCount).sum();
+        int sales = bulk ? owned / offer.count() : Math.min(1, owned / offer.count());
+        if (sales == 0) {
+            player.sendOverlayMessage(Component.translatable("message.xpexchange.not_enough",
+                    offer.count(), new ItemStack(offer.item()).getHoverName()));
+            return;
+        }
+
+        int remaining = sales * offer.count();
+        for (ItemStack stack : stacks) {
+            int taken = Math.min(remaining, stack.getCount());
+            stack.shrink(taken);
+            remaining -= taken;
+            if (remaining == 0) {
+                break;
+            }
+        }
+        inventory.setChanged();
+
+        int xp = sales * offer.xp();
+        player.giveExperiencePoints(xp);
+        player.sendOverlayMessage(Component.translatable("message.xpexchange.sold", xp));
+    }
+
+    public static boolean isAvailableTrader(Villager villager) {
+        return villager.isAlive() && !villager.isBaby() && !villager.isSleeping()
+                && villager.getVillagerData().profession().is(ModRegistries.EXPERIENCE_TRADER_KEY);
+    }
+
+    /** Main inventory and off hand. Renamed, enchanted or otherwise modified items are never taken. */
+    private static List<ItemStack> sellableStacks(Inventory inventory, TradeOffer offer) {
+        List<ItemStack> candidates = new ArrayList<>(inventory.getNonEquipmentItems());
+        candidates.add(inventory.getItem(Inventory.SLOT_OFFHAND));
+        candidates.removeIf(stack -> stack.isEmpty() || stack.getItem() != offer.item()
+                || !stack.getComponentsPatch().isEmpty());
+        return candidates;
+    }
+
+    private TradeService() {}
+}
