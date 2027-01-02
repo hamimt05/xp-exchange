@@ -1,5 +1,6 @@
 package com.example.xpexchange;
 
+import com.example.xpexchange.menu.TradeMenu;
 import com.google.common.collect.ImmutableSet;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMaps;
 import java.util.Set;
@@ -11,11 +12,13 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraftforge.common.extensions.IForgeMenuType;
 import net.minecraftforge.eventbus.api.bus.BusGroup;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -66,7 +69,14 @@ public final class ModRegistries {
 
     public static final ResourceKey<VillagerProfession> EXPERIENCE_TRADER_KEY = PROFESSIONS.key("experience_trader");
 
+    private static final DeferredRegister<MenuType<?>> MENUS =
+            DeferredRegister.create(ForgeRegistries.MENU_TYPES, XpExchange.MODID);
+
+    public static final RegistryObject<MenuType<TradeMenu>> TRADE_MENU = MENUS.register("trading",
+            () -> IForgeMenuType.create(TradeMenu::client));
+
     static void register(BusGroup bus) {
+        MENUS.register(bus);
         BLOCKS.register(bus);
         ITEMS.register(bus);
         POI_TYPES.register(bus);
