@@ -4,6 +4,7 @@ import com.example.xpexchange.ModRegistries;
 import com.example.xpexchange.trade.TradeManager;
 import com.example.xpexchange.trade.TradeOffer;
 import com.example.xpexchange.trade.TradeService;
+import com.example.xpexchange.trade.TraderState;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -25,10 +26,12 @@ import net.minecraft.world.item.ItemStack;
  */
 public class TradeMenu extends AbstractContainerMenu {
     /** What the screen shows for one offer. */
-    public record Row(Identifier id, Item item, int count, int xp, int level) {}
+    public record Row(Identifier id, Item item, int count, int xp, int level, int maxUses) {}
 
     private final List<Row> rows;
     private final DataSlot traderLevel = DataSlot.standalone();
+    private final DataSlot traderXp = DataSlot.standalone();
+    private final List<DataSlot> stock = new ArrayList<>(); // sales left, one per row
     private final Villager villager; // null on the client
     private final int revision;
     private long lastTradeTick = -1;
@@ -39,9 +42,31 @@ public class TradeMenu extends AbstractContainerMenu {
         this.villager = villager;
         this.revision = TradeManager.INSTANCE.revision();
         addDataSlot(traderLevel);
-        if (villager != null) {
-            traderLevel.set(villager.getVillagerData().level());
+        addDataSlot(traderXp);
+        for (int i = 0; i < rows.size(); i++) {
+            stock.add(addDataSlot(DataSlot.standalone()));
         }
+        if (villager != null) {
+            syncTrader();
+        }
+    }
+
+    private void syncTrader() {
+        traderLevel.set(villager.getVillagerData().level());
+        // Data slots carry 16-bit values.
+        traderXp.set(Math.min(villager.getVillagerXp(), Short.MAX_VALUE));
+        for (int i = 0; i < rows.size(); i++) {
+            Row row = rows.get(i);
+            stock.get(i).set(TraderState.remaining(villager, row.id(), row.maxUses()));
+        }
+    }
+
+    public int traderXp() {
+        return traderXp.get();
+    }
+
+    public int stock(int row) {
+        return stock.get(row).get();
     }
 
     public static TradeMenu server(int containerId, List<Row> rows, Villager villager) {
@@ -53,7 +78,7 @@ public class TradeMenu extends AbstractContainerMenu {
         List<Row> rows = new ArrayList<>();
         for (int i = 0; i < size; i++) {
             rows.add(new Row(data.readIdentifier(), BuiltInRegistries.ITEM.getValue(data.readIdentifier()),
-                    data.readVarInt(), data.readVarInt(), data.readVarInt()));
+                    data.readVarInt(), data.readVarInt(), data.readVarInt(), data.readVarInt()));
         }
         return new TradeMenu(containerId, rows, null);
     }
@@ -62,7 +87,7 @@ public class TradeMenu extends AbstractContainerMenu {
         return TradeManager.INSTANCE.all().entrySet().stream()
                 .map(e -> {
                     TradeOffer o = e.getValue();
-                    return new Row(e.getKey(), o.item(), o.count(), o.xp(), o.level());
+                    return new Row(e.getKey(), o.item(), o.count(), o.xp(), o.level(), o.maxUses());
                 })
                 .sorted(Comparator.comparingInt(Row::level).thenComparing(r -> r.id().toString()))
                 .toList();
@@ -76,6 +101,7 @@ public class TradeMenu extends AbstractContainerMenu {
             data.writeVarInt(row.count());
             data.writeVarInt(row.xp());
             data.writeVarInt(row.level());
+            data.writeVarInt(row.maxUses());
         }
     }
 
@@ -105,7 +131,7 @@ public class TradeMenu extends AbstractContainerMenu {
     @Override
     public void broadcastChanges() {
         if (villager != null) {
-            traderLevel.set(villager.getVillagerData().level());
+            syncTrader();
             villager.getNavigation().stop();
         }
         super.broadcastChanges();
