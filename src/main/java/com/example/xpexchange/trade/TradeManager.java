@@ -1,5 +1,7 @@
 package com.example.xpexchange.trade;
 
+import com.example.xpexchange.TradeConfig;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import net.minecraft.resources.FileToIdConverter;
@@ -25,12 +27,20 @@ public final class TradeManager extends SimpleJsonResourceReloadListener<TradeOf
         revision++;
     }
 
+    /** The offer with any config price override applied. */
     public Optional<TradeOffer> offer(Identifier id) {
-        return Optional.ofNullable(offers.get(id));
+        return Optional.ofNullable(all().get(id));
     }
 
     public Map<Identifier, TradeOffer> all() {
-        return offers;
+        Map<String, PriceOverride> overrides = TradeConfig.priceOverrides();
+        Map<Identifier, TradeOffer> result = new HashMap<>();
+        offers.forEach((id, o) -> {
+            PriceOverride change = overrides.get(id.toString());
+            result.put(id, change == null ? o : new TradeOffer(o.item(), change.count(), change.xp(), o.level(),
+                    change.maxUses() == null ? o.maxUses() : change.maxUses(), o.traderXp()));
+        });
+        return result;
     }
 
     /** Changes on every reload, so open menus built from the old list can be closed. */

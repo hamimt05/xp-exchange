@@ -1,19 +1,15 @@
 package com.example.xpexchange.trade;
 
+import com.example.xpexchange.TradeConfig;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.npc.villager.Villager;
 
 /**
  * Per-villager stock, saved with the entity so it survives restarts and is shared by all players.
- * Stock refills {@link #RESTOCK_TICKS} after the first sale since the last refill.
+ * Stock refills the configured time after the first sale since the last refill.
  */
 public final class TraderState {
-    /** 10 minutes. Becomes a config option in Phase 5. */
-    public static final long RESTOCK_TICKS = 12000;
-    /** Trader XP needed for levels 1 to 5. */
-    private static final int[] LEVEL_XP = {0, 10, 70, 150, 250};
-
     private static final String ROOT = "xpexchange";
     private static final String USED = "used";
     private static final String STARTED = "restock_started";
@@ -45,21 +41,7 @@ public final class TraderState {
     }
 
     private static boolean due(Villager villager, CompoundTag root) {
-        return villager.level().getGameTime() - root.getLongOr(STARTED, 0L) >= RESTOCK_TICKS;
-    }
-
-    /** Level for this much trader XP. */
-    public static int levelFor(int xp) {
-        int level = 1;
-        while (level < LEVEL_XP.length && xp >= LEVEL_XP[level]) {
-            level++;
-        }
-        return level;
-    }
-
-    /** XP needed for the level after this one, or 0 at Master. */
-    public static int nextLevelXp(int level) {
-        return level >= 1 && level < LEVEL_XP.length ? LEVEL_XP[level] : 0;
+        return villager.level().getGameTime() - root.getLongOr(STARTED, 0L) >= TradeConfig.restockTicks();
     }
 
     private TraderState() {}

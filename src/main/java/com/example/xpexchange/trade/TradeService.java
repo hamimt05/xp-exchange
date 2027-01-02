@@ -1,6 +1,7 @@
 package com.example.xpexchange.trade;
 
 import com.example.xpexchange.ModRegistries;
+import com.example.xpexchange.TradeConfig;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.particles.ParticleTypes;
@@ -82,7 +83,7 @@ public final class TradeService {
         int total = villager.getVillagerXp() + amount;
         villager.setVillagerXp(total);
         VillagerData data = villager.getVillagerData();
-        int level = TraderState.levelFor(total);
+        int level = Levels.levelFor(total, TradeConfig.levelThresholds());
         if (level > data.level() && villager.level() instanceof ServerLevel world) {
             villager.setVillagerData(data.withLevel(level));
             world.sendParticles(ParticleTypes.HAPPY_VILLAGER, villager.getX(), villager.getY() + 1.5,

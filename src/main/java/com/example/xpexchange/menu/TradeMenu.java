@@ -1,6 +1,8 @@
 package com.example.xpexchange.menu;
 
 import com.example.xpexchange.ModRegistries;
+import com.example.xpexchange.TradeConfig;
+import com.example.xpexchange.trade.Levels;
 import com.example.xpexchange.trade.TradeManager;
 import com.example.xpexchange.trade.TradeOffer;
 import com.example.xpexchange.trade.TradeService;
@@ -31,9 +33,11 @@ public class TradeMenu extends AbstractContainerMenu {
     private final List<Row> rows;
     private final DataSlot traderLevel = DataSlot.standalone();
     private final DataSlot traderXp = DataSlot.standalone();
+    private final DataSlot nextLevelXp = DataSlot.standalone();
     private final List<DataSlot> stock = new ArrayList<>(); // sales left, one per row
     private final Villager villager; // null on the client
     private final int revision;
+    private final int configFingerprint;
     private long lastTradeTick = -1;
 
     private TradeMenu(int containerId, List<Row> rows, Villager villager) {
@@ -41,8 +45,10 @@ public class TradeMenu extends AbstractContainerMenu {
         this.rows = rows;
         this.villager = villager;
         this.revision = TradeManager.INSTANCE.revision();
+        this.configFingerprint = villager == null ? 0 : TradeConfig.fingerprint();
         addDataSlot(traderLevel);
         addDataSlot(traderXp);
+        addDataSlot(nextLevelXp);
         for (int i = 0; i < rows.size(); i++) {
             stock.add(addDataSlot(DataSlot.standalone()));
         }
@@ -55,6 +61,7 @@ public class TradeMenu extends AbstractContainerMenu {
         traderLevel.set(villager.getVillagerData().level());
         // Data slots carry 16-bit values.
         traderXp.set(Math.min(villager.getVillagerXp(), Short.MAX_VALUE));
+        nextLevelXp.set(Levels.nextLevelXp(villager.getVillagerData().level(), TradeConfig.levelThresholds()));
         for (int i = 0; i < rows.size(); i++) {
             Row row = rows.get(i);
             stock.get(i).set(TraderState.remaining(villager, row.id(), row.maxUses()));
@@ -63,6 +70,10 @@ public class TradeMenu extends AbstractContainerMenu {
 
     public int traderXp() {
         return traderXp.get();
+    }
+
+    public int nextLevelXp() {
+        return nextLevelXp.get();
     }
 
     public int stock(int row) {
@@ -141,6 +152,7 @@ public class TradeMenu extends AbstractContainerMenu {
     @Override
     public boolean stillValid(Player player) {
         return villager == null || (player.isAlive() && revision == TradeManager.INSTANCE.revision()
+                && configFingerprint == TradeConfig.fingerprint()
                 && TradeService.canReach(player, villager));
     }
 

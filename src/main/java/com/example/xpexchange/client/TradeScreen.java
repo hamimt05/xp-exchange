@@ -1,7 +1,6 @@
 package com.example.xpexchange.client;
 
 import com.example.xpexchange.menu.TradeMenu;
-import com.example.xpexchange.trade.TraderState;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -146,7 +145,7 @@ public class TradeScreen extends AbstractContainerScreen<TradeMenu> {
     protected void extractLabels(GuiGraphicsExtractor graphics) {
         graphics.text(font, title, 8, 6, 0xFF303030, false);
         int level = Math.clamp(menu.traderLevel(), 1, 5);
-        int next = TraderState.nextLevelXp(level);
+        int next = menu.nextLevelXp();
         Component name = Component.translatable("gui.xpexchange.level." + level);
         Component progress = next > 0
                 ? Component.translatable("gui.xpexchange.progress", name, menu.traderXp(), next)

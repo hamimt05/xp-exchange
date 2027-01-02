@@ -32,3 +32,25 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
 
+
+// Rule tests use plain Java only, so they get their own source set without Minecraft on the classpath.
+sourceSets {
+    rulesTest {
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+}
+
+dependencies {
+    rulesTestImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    rulesTestRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.11.4'
+}
+
+def rulesTest = tasks.register('rulesTest', Test) {
+    testClassesDirs = sourceSets.rulesTest.output.classesDirs
+    classpath = sourceSets.rulesTest.runtimeClasspath
+    useJUnitPlatform()
+    testLogging { events 'passed', 'failed', 'skipped' }
+}
+
+tasks.named('check') { dependsOn rulesTest }

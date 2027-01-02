@@ -6,6 +6,7 @@ import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.fml.loading.FMLLoader;
 
@@ -15,6 +16,7 @@ public class XpExchange {
 
     public XpExchange(FMLJavaModLoadingContext context) {
         ModRegistries.register(context.getModBusGroup());
+        context.registerConfig(ModConfig.Type.COMMON, TradeConfig.SPEC);
         TradeEvents.register();
         if (FMLLoader.getDist() == Dist.CLIENT) {
             ClientSetup.register(context.getModBusGroup());
