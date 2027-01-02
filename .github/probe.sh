@@ -1,4 +1,0 @@
-CP=$(gradle -q -I .github/cp.gradle printCp --no-daemon | sed -n 's/^CP //p' | paste -sd:)
-echo "=== clientreg"; javap -cp "$CP" -p -c net.minecraft.client.core.registries.BuiltInClientRegistries | head -90
-echo "=== gamedata"; javap -cp "$CP" -p -c net.minecraftforge.registries.GameData | grep -A75 'static void postRegisterEvents()' | grep -E 'getstatic|invoke' | head -30
-echo "=== users"; for c in net.minecraft.core.registries.BuiltInRegistries net.minecraft.client.main.Main net.minecraft.client.Minecraft net.minecraft.server.Bootstrap net.minecraft.client.ClientBootstrap net.minecraftforge.client.loading.ClientModLoader; do javap -cp "$CP" -p -c $c 2>/dev/null | grep -E 'BuiltInClientRegistries|ClientBootstrap|GameData|postRegisterEvents|BuiltInRegistries.bootStrap' | sed "s|^|$c: |" | head -8; done

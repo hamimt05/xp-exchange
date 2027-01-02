@@ -27,4 +27,3 @@ jobs:
         with:
           name: xpexchange-jar
           path: build/libs/*.jar
-      - run: bash .github/probe.sh

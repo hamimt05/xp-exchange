@@ -1,10 +1,13 @@
 package com.example.xpexchange;
 
+import com.example.xpexchange.client.ClientSetup;
 import com.example.xpexchange.trade.TradeEvents;
 import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.fml.loading.FMLLoader;
 
 @Mod(XpExchange.MODID)
 public class XpExchange {
@@ -13,6 +16,9 @@ public class XpExchange {
     public XpExchange(FMLJavaModLoadingContext context) {
         ModRegistries.register(context.getModBusGroup());
         TradeEvents.register();
+        if (FMLLoader.getDist() == Dist.CLIENT) {
+            ClientSetup.register(context.getModBusGroup());
+        }
         BuildCreativeModeTabContentsEvent.BUS.addListener(XpExchange::addToTabs);
     }
 

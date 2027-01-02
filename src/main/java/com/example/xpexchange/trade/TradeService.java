@@ -6,8 +6,11 @@ import java.util.List;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -21,8 +24,7 @@ public final class TradeService {
         if (!player.isAlive() || player.isSpectator()) {
             return;
         }
-        if (!isAvailableTrader(villager) || player.level() != villager.level()
-                || player.distanceToSqr(villager) > MAX_DISTANCE_SQR) {
+        if (!canReach(player, villager)) {
             return;
         }
         TradeOffer offer = TradeManager.INSTANCE.offer(offerId).orElse(null);
@@ -54,10 +56,19 @@ public final class TradeService {
             }
         }
         inventory.setChanged();
+        // The open trading menu has no slots, so sync the inventory menu ourselves.
+        player.inventoryMenu.broadcastChanges();
 
         int xp = sales * offer.xp();
         player.giveExperiencePoints(xp);
         player.sendOverlayMessage(Component.translatable("message.xpexchange.sold", xp));
+        player.level().playSound(null, player.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP,
+                SoundSource.PLAYERS, 0.5F, 1.0F);
+    }
+
+    public static boolean canReach(Player player, Villager villager) {
+        return isAvailableTrader(villager) && player.level() == villager.level()
+                && player.distanceToSqr(villager) <= MAX_DISTANCE_SQR;
     }
 
     public static boolean isAvailableTrader(Villager villager) {
