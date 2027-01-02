@@ -7,12 +7,15 @@
   "gui.xpexchange.sell": "Sell",
   "gui.xpexchange.all": "All",
   "gui.xpexchange.all.preview": "Sell %s items for %s XP",
-  "gui.xpexchange.detail": "+%s XP  (have %s)",
+  "gui.xpexchange.detail": "+%s XP  have %s  left %s/%s",
   "gui.xpexchange.locked": "Unlocks at %s",
   "gui.xpexchange.your_level": "Your level %s (%s%%)",
   "gui.xpexchange.level.1": "Novice",
   "gui.xpexchange.level.2": "Apprentice",
   "gui.xpexchange.level.3": "Journeyman",
   "gui.xpexchange.level.4": "Expert",
-  "gui.xpexchange.level.5": "Master"
+  "gui.xpexchange.level.5": "Master",
+  "gui.xpexchange.sold_out": "+%s XP  Out of stock",
+  "gui.xpexchange.progress": "%s  %s/%s",
+  "message.xpexchange.sold_out": "Out of stock until the trader restocks"
 }

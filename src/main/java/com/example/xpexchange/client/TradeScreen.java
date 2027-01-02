@@ -1,6 +1,7 @@
 package com.example.xpexchange.client;
 
 import com.example.xpexchange.menu.TradeMenu;
+import com.example.xpexchange.trade.TraderState;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -13,7 +14,7 @@ import net.minecraft.world.item.ItemStack;
 
 /** Vanilla-style list of offers with "Sell" and "All" buttons. Display only; the server trades. */
 public class TradeScreen extends AbstractContainerScreen<TradeMenu> {
-    private static final int WIDTH = 248;
+    private static final int WIDTH = 268;
     private static final int HEIGHT = 192;
     private static final int VISIBLE = 7;
     private static final int TOP = 30;
@@ -36,9 +37,9 @@ public class TradeScreen extends AbstractContainerScreen<TradeMenu> {
             int row = i;
             int y = topPos + TOP + i * ROW_HEIGHT;
             sellButtons.add(addRenderableWidget(Button.builder(Component.translatable("gui.xpexchange.sell"),
-                    b -> send(row, false)).bounds(leftPos + 160, y, 38, 20).build()));
+                    b -> send(row, false)).bounds(leftPos + 180, y, 38, 20).build()));
             allButtons.add(addRenderableWidget(Button.builder(Component.translatable("gui.xpexchange.all"),
-                    b -> send(row, true)).bounds(leftPos + 200, y, 36, 20).build()));
+                    b -> send(row, true)).bounds(leftPos + 220, y, 36, 20).build()));
         }
         refresh();
     }
@@ -67,7 +68,7 @@ public class TradeScreen extends AbstractContainerScreen<TradeMenu> {
     private void refresh() {
         for (int i = 0; i < sellButtons.size(); i++) {
             TradeMenu.Row row = menu.rows().get(scroll + i);
-            int sales = owned(row) / row.count();
+            int sales = Math.min(owned(row) / row.count(), menu.stock(scroll + i));
             boolean unlocked = menu.traderLevel() >= row.level();
             sellButtons.get(i).active = unlocked && sales > 0;
             allButtons.get(i).active = unlocked && sales > 0;
@@ -115,14 +116,17 @@ public class TradeScreen extends AbstractContainerScreen<TradeMenu> {
             graphics.fill(x, y + 1, x + 18, y + 19, 0xFF8B8B8B);
             graphics.item(icon, x + 1, y + 2);
             graphics.itemDecorations(font, icon, x + 1, y + 2);
-            graphics.text(font, font.plainSubstrByWidth(icon.getHoverName().getString(), 134),
+            graphics.text(font, font.plainSubstrByWidth(icon.getHoverName().getString(), 154),
                     x + 22, y + 2, 0xFF303030, false);
-            Component detail = menu.traderLevel() >= row.level()
-                    ? Component.translatable("gui.xpexchange.detail", row.xp(), owned(row))
-                    : Component.translatable("gui.xpexchange.locked",
-                            Component.translatable("gui.xpexchange.level." + row.level()));
+            boolean unlocked = menu.traderLevel() >= row.level();
+            int left = menu.stock(scroll + i);
+            Component detail = !unlocked
+                    ? Component.translatable("gui.xpexchange.locked",
+                            Component.translatable("gui.xpexchange.level." + row.level()))
+                    : left == 0 ? Component.translatable("gui.xpexchange.sold_out", row.xp())
+                    : Component.translatable("gui.xpexchange.detail", row.xp(), owned(row), left, row.maxUses());
             graphics.text(font, detail, x + 22, y + 11,
-                    menu.traderLevel() >= row.level() ? 0xFF1F6E1F : 0xFF7A2A2A, false);
+                    unlocked && left > 0 ? 0xFF1F6E1F : 0xFF7A2A2A, false);
             if (graphics.mouseX() >= x && graphics.mouseX() < x + 18
                     && graphics.mouseY() >= y + 1 && graphics.mouseY() < y + 19) {
                 graphics.setTooltipForNextFrame(font, icon, graphics.mouseX(), graphics.mouseY());
@@ -133,16 +137,21 @@ public class TradeScreen extends AbstractContainerScreen<TradeMenu> {
             int track = VISIBLE * ROW_HEIGHT - 2;
             int thumb = Math.max(12, track * VISIBLE / menu.rows().size());
             int thumbY = topPos + TOP + (track - thumb) * scroll / extra;
-            graphics.fill(leftPos + 240, topPos + TOP, leftPos + 243, topPos + TOP + track, 0xFF8B8B8B);
-            graphics.fill(leftPos + 240, thumbY, leftPos + 243, thumbY + thumb, 0xFF5C3C8A);
+            graphics.fill(leftPos + 260, topPos + TOP, leftPos + 263, topPos + TOP + track, 0xFF8B8B8B);
+            graphics.fill(leftPos + 260, thumbY, leftPos + 263, thumbY + thumb, 0xFF5C3C8A);
         }
     }
 
     @Override
     protected void extractLabels(GuiGraphicsExtractor graphics) {
         graphics.text(font, title, 8, 6, 0xFF303030, false);
-        graphics.text(font, Component.translatable("gui.xpexchange.level." + Math.clamp(menu.traderLevel(), 1, 5)),
-                8, 16, 0xFF5C3C8A, false);
+        int level = Math.clamp(menu.traderLevel(), 1, 5);
+        int next = TraderState.nextLevelXp(level);
+        Component name = Component.translatable("gui.xpexchange.level." + level);
+        Component progress = next > 0
+                ? Component.translatable("gui.xpexchange.progress", name, menu.traderXp(), next)
+                : name;
+        graphics.text(font, progress, 8, 16, 0xFF5C3C8A, false);
         Component xp = Component.translatable("gui.xpexchange.your_level", minecraft.player.experienceLevel,
                 (int) (minecraft.player.experienceProgress * 100));
         graphics.text(font, xp, WIDTH - 8 - font.width(xp), 16, 0xFF1F6E1F, false);

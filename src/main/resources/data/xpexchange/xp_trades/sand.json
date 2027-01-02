@@ -3,5 +3,6 @@
   "count": 64,
   "xp": 2,
   "level": 1,
-  "max_uses": 16
+  "max_uses": 16,
+  "trader_xp": 2
 }
