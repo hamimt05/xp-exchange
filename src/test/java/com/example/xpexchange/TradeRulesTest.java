@@ -64,7 +64,7 @@ class TradeRulesTest {
     }
 
     private static String field(String json, String pattern) {
-        Matcher m = Pattern.compile("\\"" + pattern).matcher(json);
+        Matcher m = Pattern.compile(pattern).matcher(json);
         assertTrue(m.find(), pattern);
         return m.group(1);
     }
