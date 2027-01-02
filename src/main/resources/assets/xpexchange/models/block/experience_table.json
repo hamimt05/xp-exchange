@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/cube_bottom_top",
-  "textures": {
-    "top": "xpexchange:block/experience_table_top",
-    "side": "xpexchange:block/experience_table_side",
-    "bottom": "xpexchange:block/experience_table_bottom"
-  }
-}
